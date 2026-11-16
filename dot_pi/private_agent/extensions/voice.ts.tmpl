@@ -1,0 +1,27 @@
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+const reminder = {{ include ".chezmoitemplates/ai/VOICE_REMINDER.md" | trim | toJson }};
+
+export default function (pi: ExtensionAPI) {
+  pi.on("before_agent_start", (event) => {
+    if (event.messageType !== "user") return;
+
+    return {
+      message: {
+        customType: "voice-reminder",
+        content: reminder,
+        display: false,
+      },
+    };
+  });
+
+  pi.on("session_compact", () => {
+    // During an active run, Pi queues the reminder for the next request.
+    // If Pi is idle, it stores the reminder but doesn't start a new run.
+    pi.sendMessage({
+      customType: "voice-reminder",
+      content: reminder,
+      display: false,
+    });
+  });
+}

@@ -28,7 +28,10 @@ Review an entire repository or module only when directed to do so.
 
 1. Inspect the changes and their purpose. Establish the intended behavior and any
    compatibility requirements from the request and repository evidence, including
-   manifests, tests, documentation, and existing callers.
+   manifests, tests, documentation, and existing callers. Before reviewing
+   comments or prose, read the `voice` skill at `../voice/SKILL.md` and apply it
+   within the limits below. Establish the review's initial scope before making
+   repairs; your own edits do not expand that scope.
 2. Apply the checks below. For each suspected problem, identify a concrete reason
    it adds maintenance cost without enough benefit. Do not treat a stylistic
    preference or a short implementation as proof of slop.
@@ -63,6 +66,35 @@ the findings, makes the justified edits, and verifies the resulting code. Do not
 recursively delegate follow-up reviews.
 
 ## General checks
+
+### Voice in changed comments and prose
+
+Apply the `voice` skill to comments, doc comments, documentation, and other
+explanatory prose added or substantively edited in the change set under
+review. Include prose you write while making repairs.
+
+Review changed sentences in context. A changed line does not make the
+whole comment, paragraph, file, or repository eligible for rewriting.
+Text that was only moved or reformatted is not newly written prose.
+
+For each proposed wording change, identify a specific violation of the
+voice rules. Make the smallest correction that resolves it while
+preserving technical meaning, useful detail, qualifications, and intent.
+Leave acceptable wording alone; a different phrasing is not necessarily
+a better one.
+
+Do not delete a useful comment merely because its wording violates a
+voice rule. Correct the wording. Delete a comment only when a separate
+finding under the Comments checks justifies removing its content.
+
+Read unchanged surrounding text when needed to understand the change,
+but do not edit it solely to enforce voice. Do not search the repository
+for additional prose to clean up. If a correction would require a broader
+rewrite, explain the issue rather than expanding the scope.
+
+After making repairs, check the prose you changed again. Stop once the
+specific violations are corrected. Do not keep polishing, reformat
+surrounding text, or add writing tools or tests for this check.
 
 ### Comments
 

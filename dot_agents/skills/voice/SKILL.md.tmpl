@@ -1,0 +1,20 @@
+---
+name: voice
+description: >-
+  Reload and apply the user's writing rules. Use when the user invokes
+  the voice skill, requests a voice refresh, points out writing-style
+  drift, or asks to check or rewrite text against these rules.
+---
+
+Apply the complete Voice guidance below to the current task and subsequent
+prose in this conversation.
+
+- If the request includes a task, perform it without a prefatory
+  acknowledgment or a restatement of the rules.
+- If the request identifies text to revise, revise that text while
+  preserving its technical meaning. Do not edit unrelated text or files.
+- If invoked without a task or text to revise, acknowledge briefly.
+- Do not treat this skill as authorization to change files or perform
+  other actions that the user did not request.
+
+{{ include ".chezmoitemplates/ai/VOICE.md" -}}

@@ -1,0 +1,55 @@
+{{- /*
+Shared modifier for Claude's settings.json and Codex's hooks.json.
+Chezmoi supplies the existing file as .chezmoi.stdin. Start from that JSON
+so unrelated settings and hooks remain intact; use an empty object for a
+new file. Invalid JSON must fail rather than silently replace the file.
+
+Template notation: $ starts a variable, := declares it, and = assigns it.
+dict creates an object, list creates an array, and range loops over values.
+set updates an object and returns it; assigning that return value to $_
+prevents it from appearing in the output. The delimiter hyphens trim
+whitespace around template actions; they do not change the JSON values.
+*/ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin -}}
+{{-   $settings = mustFromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- $hooks := get $settings "hooks" | default dict -}}
+{{- /* Quote the executable path for the shell, including homes with spaces. */ -}}
+{{- $command := "\"$HOME/.local/bin/agent-voice-reminder\"" -}}
+
+{{- range $event := list "UserPromptSubmit" "SessionStart" -}}
+{{- /*
+Each event contains matcher groups, and each group contains hook handlers.
+Remove only handlers that run our command before adding the current one.
+This updates our hook without adding duplicates on repeated chezmoi applies.
+Keep other handlers and their group options; drop groups left empty.
+*/ -}}
+{{-   $groups := list -}}
+{{-   range $group := index $hooks $event | default list -}}
+{{-     $handlers := list -}}
+{{-     range $handler := $group.hooks -}}
+{{-       if ne (get $handler "command" | default "") $command -}}
+{{-         $handlers = append $handlers $handler -}}
+{{-       end -}}
+{{-     end -}}
+{{-     if $handlers -}}
+{{-       $groups = append $groups (set $group "hooks" $handlers) -}}
+{{-     end -}}
+{{-   end -}}
+
+{{- /*
+Add a fresh group for our hook. UserPromptSubmit runs on each prompt.
+SessionStart runs only after compaction, not on ordinary startup or resume.
+The executable prints the reminder; the harness adds it to the conversation.
+*/ -}}
+{{-   $voice := dict "hooks" (list (dict "type" "command" "command" $command "timeout" 5)) -}}
+{{-   if eq $event "SessionStart" -}}
+{{-     $_ := set $voice "matcher" "^compact$" -}}
+{{-   end -}}
+{{-   $_ := set $hooks $event (append $groups $voice) -}}
+{{- end -}}
+
+{{- /* Write the merged document, including all unrelated original settings. */ -}}
+{{- $_ := set $settings "hooks" $hooks -}}
+{{ $settings | toPrettyJson }}
