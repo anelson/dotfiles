@@ -1,5 +1,5 @@
 [registries]
-elastio-private = { index = "https://dl.cloudsmith.io/TtnAPdIsnpfohcDy/elastio/private/cargo/index.git" }
+elastio-private = { index = "sparse+https://cargo.cloudsmith.io/elastio/private/", credential-provider = "cargo:token" }
 
 {{ if eq .chezmoi.os "linux" -}}
 [target.x86_64-unknown-linux-gnu]
