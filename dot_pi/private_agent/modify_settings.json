@@ -9,5 +9,6 @@
   "npm:@aliou/pi-processes"
   "npm:pi-goal-x"
   "npm:pi-daybreak-param"
+  "npm:pi-coralbricks-provider"
 -}}
 {{ $settings | setValueAtPath "packages" $packages | setValueAtPath "fullscreenWheelScrollLines" "auto" | toPrettyJson -}}
